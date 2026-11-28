@@ -152,7 +152,7 @@ export default function Quiz() {
             <button className="btn" type="button" onClick={restart}>
               Try another 9 questions
             </button>
-            <a className="btn alt" href="#lab">
+            <a className="btn alt" href="/lab">
               Enter IAM Lab
             </a>
           </div>
