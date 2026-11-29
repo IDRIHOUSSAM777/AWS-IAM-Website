@@ -5,10 +5,8 @@ import './App.css'
 import HeroStage from './HeroStage'
 import NovaShopDemo from './NovaShopDemo'
 import Quiz from './quiz/Quiz'
-import Leaderboard from './quiz/Leaderboard'
 import IamLab from './lab/IamLab'
 import Kyubi from './kyubi/Kyubi'
-import WelcomeBack from './profile/WelcomeBack'
 
 const identities = {
   sara: {
@@ -135,14 +133,11 @@ function App() {
           <a className={activeSection === 3 ? 'on' : ''} aria-current={activeSection === 3 ? 'true' : undefined} href="#how-it-works">How</a>
           <a className={`lab-nav-link ${activeSection === 4 ? 'on' : ''}`} aria-current={activeSection === 4 ? 'true' : undefined} href="#lab"><MonitorPlay size={14} aria-hidden="true" />IAM Lab</a>
         </nav>
-        <a className="pill" href="#what-is-iam">Read more</a>
+        <a className="pill" href="/iam">Read more</a>
       </div>
     </header>
 
-    <Leaderboard />
-
     <section className="w" aria-label="AWS Student Builder">
-      <WelcomeBack />
       <HeroStage />
     </section>
 
