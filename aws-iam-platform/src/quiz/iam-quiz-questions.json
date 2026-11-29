@@ -121,7 +121,246 @@
       "answer": 0,
       "explanation": "Allow grants the listed actions on the listed resources, but an explicit Deny anywhere still wins."
     },
-
+    {
+      "id": "easy-11",
+      "difficulty": "easy",
+      "question": "Is AWS IAM a paid service?",
+      "choices": [
+        "Yes, it is billed per IAM user",
+        "No, IAM is free: you do not sign up for it and its use is not billed",
+        "It is free only for the first 5,000 users"
+      ],
+      "answer": 1,
+      "explanation": "IAM comes with every AWS account. You never subscribe to it and its use is not charged; only the resources IAM protects are billed."
+    },
+    {
+      "id": "easy-12",
+      "difficulty": "easy",
+      "question": "Which two policies does an IAM role carry?",
+      "choices": [
+        "A trust policy (who may assume it) and a permissions policy (what it may do)",
+        "A password policy and an MFA policy",
+        "A billing policy and a Region policy"
+      ],
+      "answer": 0,
+      "explanation": "The trust policy decides who can assume the role; the permissions policy decides what the role may do once it is assumed."
+    },
+    {
+      "id": "easy-13",
+      "difficulty": "easy",
+      "question": "How many access keys can a single IAM user have at the same time?",
+      "choices": [
+        "2",
+        "5",
+        "As many as needed"
+      ],
+      "answer": 0,
+      "explanation": "At most two access keys per user, which is what makes rotation possible: create the new key, switch, then delete the old one."
+    },
+    {
+      "id": "easy-14",
+      "difficulty": "easy",
+      "question": "How many MFA devices can one IAM user register?",
+      "choices": [
+        "1",
+        "8",
+        "As many as needed"
+      ],
+      "answer": 1,
+      "explanation": "Up to 8 MFA devices per user. Registering several matters: if one is lost, you still have a way in."
+    },
+    {
+      "id": "easy-15",
+      "difficulty": "easy",
+      "question": "How many IAM groups can one user belong to?",
+      "choices": [
+        "1",
+        "10",
+        "Any number"
+      ],
+      "answer": 1,
+      "explanation": "A user can join up to 10 groups, and inherits the policies of all of them."
+    },
+    {
+      "id": "easy-16",
+      "difficulty": "easy",
+      "question": "Can an IAM group contain another IAM group?",
+      "choices": [
+        "Yes, up to 10 levels deep",
+        "No, a group contains users only",
+        "Yes, but only inside the same account"
+      ],
+      "answer": 1,
+      "explanation": "Groups cannot be nested. To share permissions, attach the same policy to several groups instead."
+    },
+    {
+      "id": "easy-17",
+      "difficulty": "easy",
+      "question": "Is there a default IAM group that contains every user?",
+      "choices": [
+        "Yes, the group called Everyone",
+        "Yes, but only for users created from the console",
+        "No, no group is created automatically"
+      ],
+      "answer": 2,
+      "explanation": "No default group exists, so a new user gets nothing until policies or groups are attached on purpose."
+    },
+    {
+      "id": "easy-18",
+      "difficulty": "easy",
+      "question": "Can an IAM group be named in the Principal element of a policy?",
+      "choices": [
+        "Yes, as long as it is in the same account",
+        "No, a group is not a principal",
+        "Yes, but only in a trust policy"
+      ],
+      "answer": 1,
+      "explanation": "A group is a container for users, not a principal: it cannot appear in Principal. Name the users, the role or the account instead."
+    },
+    {
+      "id": "easy-19",
+      "difficulty": "easy",
+      "question": "What does AWS STS deliver?",
+      "choices": [
+        "Permanent passwords for IAM users",
+        "Temporary credentials with limited privileges",
+        "A list of every policy in the account"
+      ],
+      "answer": 1,
+      "explanation": "STS issues temporary credentials (access key, secret key, session token) that expire on their own."
+    },
+    {
+      "id": "easy-20",
+      "difficulty": "easy",
+      "question": "What is the default duration of a role session?",
+      "choices": [
+        "15 minutes",
+        "1 hour",
+        "12 hours"
+      ],
+      "answer": 1,
+      "explanation": "One hour by default; the caller can ask for less, down to 900 seconds (15 minutes)."
+    },
+    {
+      "id": "easy-21",
+      "difficulty": "easy",
+      "question": "What must you do once temporary credentials have expired?",
+      "choices": [
+        "Nothing, they renew themselves",
+        "Call AssumeRole again (or repeat the original operation) to get new ones",
+        "Change the IAM user password"
+      ],
+      "answer": 1,
+      "explanation": "Expired credentials simply stop working. You obtain a fresh set by assuming the role again."
+    },
+    {
+      "id": "easy-22",
+      "difficulty": "easy",
+      "question": "What is identity federation?",
+      "choices": [
+        "Sharing one IAM user between several people",
+        "A trust relationship with an external identity provider, so its users receive a role and temporary credentials",
+        "Copying IAM policies from one account to another"
+      ],
+      "answer": 1,
+      "explanation": "Federation trusts an external provider (SAML 2.0 or OIDC). Its users get a role and temporary credentials instead of IAM passwords."
+    },
+    {
+      "id": "easy-23",
+      "difficulty": "easy",
+      "question": "What is the AWS account root user?",
+      "choices": [
+        "The first IAM user created in the account",
+        "The single identity created with the account that has full access to every service and resource",
+        "A role reserved for AWS Support"
+      ],
+      "answer": 1,
+      "explanation": "You sign in as root with the account email address and password, and it can do everything, including billing."
+    },
+    {
+      "id": "easy-24",
+      "difficulty": "easy",
+      "question": "Is MFA mandatory for the root user?",
+      "choices": [
+        "No, it is only a recommendation",
+        "Yes, for every account type, within 14 days of the first console sign-in attempt",
+        "Only for accounts inside an organization"
+      ],
+      "answer": 1,
+      "explanation": "AWS requires MFA on root. It is the identity that can do the most damage, so it is protected first."
+    },
+    {
+      "id": "easy-25",
+      "difficulty": "easy",
+      "question": "What is an IAM policy?",
+      "choices": [
+        "A JSON document that defines permissions",
+        "A list of IAM users stored in a database",
+        "A password rule for the account"
+      ],
+      "answer": 0,
+      "explanation": "A policy is a JSON object made of statements. Attached to an identity or a resource, it defines what is allowed or denied."
+    },
+    {
+      "id": "easy-26",
+      "difficulty": "easy",
+      "question": "Which values can the Effect element of a statement take?",
+      "choices": [
+        "true or false",
+        "Allow or Deny",
+        "Permit or Refuse"
+      ],
+      "answer": 1,
+      "explanation": "Effect is either Allow or Deny. There is no implicit middle value: a request with no Allow is denied."
+    },
+    {
+      "id": "easy-27",
+      "difficulty": "easy",
+      "question": "What does \"Resource\": \"*\" mean in a statement?",
+      "choices": [
+        "Every resource in AWS",
+        "Only the resources of the current service",
+        "Every resource that carries a tag"
+      ],
+      "answer": 0,
+      "explanation": "The star covers all resources. Keep it for actions that do not accept a specific resource, and name exact ARNs otherwise."
+    },
+    {
+      "id": "easy-28",
+      "difficulty": "easy",
+      "question": "Where is the Principal element allowed?",
+      "choices": [
+        "In identity permissions policies",
+        "In resource policies and role trust policies",
+        "In every kind of policy"
+      ],
+      "answer": 1,
+      "explanation": "Principal says who the statement is about, so it belongs to resource policies and trust policies. It is forbidden in an identity policy."
+    },
+    {
+      "id": "easy-29",
+      "difficulty": "easy",
+      "question": "What are the three possible decisions when AWS evaluates a request?",
+      "choices": [
+        "Allow, warn, block",
+        "Implicit deny (by default), explicit allow, explicit deny",
+        "Allow, deny, retry"
+      ],
+      "answer": 1,
+      "explanation": "Implicit deny is the starting point, an Allow opens access, and an explicit Deny closes it for good."
+    },
+    {
+      "id": "easy-30",
+      "difficulty": "easy",
+      "question": "How can a person assume an IAM role?",
+      "choices": [
+        "Only with the root password",
+        "By switching roles in the console, or by calling AssumeRole from the CLI or an API",
+        "By creating a new access key"
+      ],
+      "answer": 1,
+      "explanation": "The console offers Switch role; programmatically, STS AssumeRole returns temporary credentials for the role."
+    },
     {
       "id": "medium-01",
       "difficulty": "medium",
@@ -242,7 +481,246 @@
       "answer": 0,
       "explanation": "The wildcard covers all matching resources. Scope the Resource element to the specific ARNs a task needs."
     },
-
+    {
+      "id": "medium-11",
+      "difficulty": "medium",
+      "question": "How many IAM users can one AWS account hold?",
+      "choices": [
+        "5,000 at most, and the quota cannot be raised",
+        "1,000 at most",
+        "As many as needed"
+      ],
+      "answer": 0,
+      "explanation": "The limit is 5,000 IAM users per account and it is not adjustable, which is one reason to prefer federation."
+    },
+    {
+      "id": "medium-12",
+      "difficulty": "medium",
+      "question": "How many IAM roles can one account hold by default, and at most?",
+      "choices": [
+        "100 by default, 1,000 maximum",
+        "1,000 by default, 10,000 maximum",
+        "As many as needed"
+      ],
+      "answer": 1,
+      "explanation": "The default quota is 1,000 roles per account and can be raised to 10,000."
+    },
+    {
+      "id": "medium-13",
+      "difficulty": "medium",
+      "question": "Can a permissions boundary be attached to an IAM group?",
+      "choices": [
+        "Yes, like any identity",
+        "No, only to a user or a role",
+        "Yes, but only inside AWS Organizations"
+      ],
+      "answer": 1,
+      "explanation": "A boundary is set on an IAM user or a role. It cannot be attached to a group, and never to the root user."
+    },
+    {
+      "id": "medium-14",
+      "difficulty": "medium",
+      "question": "In IAM Identity Center, what is a permission set?",
+      "choices": [
+        "A set of policies assigned to a user or group for one account; Identity Center creates the matching IAM roles",
+        "A group of IAM users that share one password",
+        "A list of Regions where a user may sign in"
+      ],
+      "answer": 0,
+      "explanation": "You define the permission set once. Identity Center creates the IAM roles in each account and keeps them up to date when the set changes."
+    },
+    {
+      "id": "medium-15",
+      "difficulty": "medium",
+      "question": "What does IAM Identity Center do?",
+      "choices": [
+        "It replaces IAM policies with bucket policies",
+        "It centrally manages access to accounts: it creates IAM roles in each account and attaches the chosen policies",
+        "It stores access keys for workloads"
+      ],
+      "answer": 1,
+      "explanation": "Identity Center is the recommended way to manage human access across accounts. IAM underneath still evaluates every permission."
+    },
+    {
+      "id": "medium-16",
+      "difficulty": "medium",
+      "question": "What is the longest session an IAM user can get from GetSessionToken?",
+      "choices": [
+        "1 hour",
+        "12 hours",
+        "36 hours"
+      ],
+      "answer": 2,
+      "explanation": "For an IAM user, the session lasts from 15 minutes up to 36 hours (12 hours by default). The root user is limited to 1 hour."
+    },
+    {
+      "id": "medium-17",
+      "difficulty": "medium",
+      "question": "A user assumes a role. What happens to the permissions of their own IAM user?",
+      "choices": [
+        "They are added to the permissions of the role",
+        "They are temporarily given up: only the permissions of the role apply",
+        "They are copied into the role"
+      ],
+      "answer": 1,
+      "explanation": "While acting as the role, the user has exactly the role permissions, and gets their own back when they leave the role."
+    },
+    {
+      "id": "medium-18",
+      "difficulty": "medium",
+      "question": "What permission does GetCallerIdentity require?",
+      "choices": [
+        "AdministratorAccess",
+        "None: it only reports who the caller is",
+        "sts:AssumeRole on the account"
+      ],
+      "answer": 1,
+      "explanation": "Any identity can call GetCallerIdentity, which makes it the quickest way to check which credentials a session is using."
+    },
+    {
+      "id": "medium-19",
+      "difficulty": "medium",
+      "question": "What is the maximum session duration that can be configured on a role?",
+      "choices": [
+        "Between 1 and 12 hours",
+        "Between 15 minutes and 1 hour",
+        "Exactly 8 hours"
+      ],
+      "answer": 0,
+      "explanation": "The role setting allows 1 to 12 hours. A single request can still ask for a shorter session, down to 15 minutes."
+    },
+    {
+      "id": "medium-20",
+      "difficulty": "medium",
+      "question": "What does a session policy do?",
+      "choices": [
+        "It grants extra permissions to a session",
+        "It restricts the session: effective rights are the intersection of the session policy and the role policies",
+        "It sets the expiry date of the role"
+      ],
+      "answer": 1,
+      "explanation": "A session policy can only take permissions away. It is passed when the session is created, for example to AssumeRole."
+    },
+    {
+      "id": "medium-21",
+      "difficulty": "medium",
+      "question": "How do you require MFA before a role can be assumed?",
+      "choices": [
+        "With a Bool condition on aws:MultiFactorAuthPresent set to \"true\" in the trust policy",
+        "By enabling MFA on the role itself",
+        "By attaching AdministratorAccess to the role"
+      ],
+      "answer": 0,
+      "explanation": "The caller must then pass SerialNumber and TokenCode with AssumeRole, and the trust policy checks that MFA was used."
+    },
+    {
+      "id": "medium-22",
+      "difficulty": "medium",
+      "question": "What is RoleSessionName used for?",
+      "choices": [
+        "It names the session (2 to 64 characters) and appears in CloudTrail logs",
+        "It is the display name of the role in the console",
+        "It is the password of the session"
+      ],
+      "answer": 0,
+      "explanation": "A meaningful session name is what lets you tell, in CloudTrail, which person or job was behind a given set of role credentials."
+    },
+    {
+      "id": "medium-23",
+      "difficulty": "medium",
+      "question": "How does an application on Amazon EC2 obtain AWS credentials?",
+      "choices": [
+        "From an access key written in its source code",
+        "AWS delivers the temporary credentials of the instance role, and the SDK finds them automatically",
+        "It asks the root user to sign in"
+      ],
+      "answer": 1,
+      "explanation": "Attach a role to the instance. The temporary credentials are delivered to the instance and refreshed automatically, so no key is stored."
+    },
+    {
+      "id": "medium-24",
+      "difficulty": "medium",
+      "question": "What is the difference between RBAC and ABAC?",
+      "choices": [
+        "RBAC grants by job function through roles; ABAC grants by attributes, that is, tags",
+        "RBAC works only for humans, ABAC only for services",
+        "RBAC uses conditions, ABAC uses passwords"
+      ],
+      "answer": 0,
+      "explanation": "ABAC compares tags, for example aws:PrincipalTag with aws:ResourceTag, so new resources are covered without editing the policy."
+    },
+    {
+      "id": "medium-25",
+      "difficulty": "medium",
+      "question": "What is the difference between StringEquals and StringLike?",
+      "choices": [
+        "StringEquals compares numbers, StringLike compares text",
+        "StringEquals is an exact, case-sensitive match; StringLike accepts the * and ? wildcards",
+        "StringEquals ignores case, StringLike does not"
+      ],
+      "answer": 1,
+      "explanation": "Use StringEquals when the value is fixed, and StringLike when you need a wildcard pattern in the value."
+    },
+    {
+      "id": "medium-26",
+      "difficulty": "medium",
+      "question": "What is a policy variable such as ${aws:username}?",
+      "choices": [
+        "A placeholder replaced at evaluation time; it needs \"Version\": \"2012-10-17\"",
+        "A comment left inside the policy",
+        "A tag attached to the resource"
+      ],
+      "answer": 0,
+      "explanation": "Variables let one policy adapt to the caller, for example to give each user access to their own home folder."
+    },
+    {
+      "id": "medium-27",
+      "difficulty": "medium",
+      "question": "What does NotAction mean in a statement?",
+      "choices": [
+        "Every action except the ones listed",
+        "The action was refused by AWS",
+        "No action at all"
+      ],
+      "answer": 0,
+      "explanation": "NotAction is the complement of Action. With Allow it grants a lot, so read it twice before deploying."
+    },
+    {
+      "id": "medium-28",
+      "difficulty": "medium",
+      "question": "Do service control policies (SCPs) apply to the management account?",
+      "choices": [
+        "Yes, to every account of the organization",
+        "No, they do not affect the management account",
+        "Only when it sits in the root OU"
+      ],
+      "answer": 1,
+      "explanation": "SCPs never limit the management account, which is why it should hold as little as possible."
+    },
+    {
+      "id": "medium-29",
+      "difficulty": "medium",
+      "question": "What is a resource control policy (RCP)?",
+      "choices": [
+        "The equivalent of an SCP for resources: it caps what may be done on resources in member accounts, whoever the requester is",
+        "A policy that replaces bucket policies",
+        "A policy that lists the resources of an account"
+      ],
+      "answer": 0,
+      "explanation": "An SCP caps what principals can do; an RCP caps what can be done on resources, including by identities from outside the organization."
+    },
+    {
+      "id": "medium-30",
+      "difficulty": "medium",
+      "question": "What is the difference between an AWS managed policy, a customer managed policy and an inline policy?",
+      "choices": [
+        "AWS managed is maintained by AWS, customer managed is created by you and reusable, inline is embedded in a single identity and deleted with it",
+        "AWS managed is free, the other two are billed",
+        "An inline policy can be attached to many roles at once"
+      ],
+      "answer": 0,
+      "explanation": "AWS managed policies are convenient but broad. Customer managed policies are the usual choice for least privilege; inline policies live and die with one identity."
+    },
     {
       "id": "hard-01",
       "difficulty": "hard",
@@ -362,6 +840,246 @@
       ],
       "answer": 0,
       "explanation": "Allow with NotAction is a broad grant: everything outside the list is allowed on the specified resources. Use it with care."
+    },
+    {
+      "id": "hard-11",
+      "difficulty": "hard",
+      "question": "Can a trust policy use a wildcard inside the ARN of a Principal?",
+      "choices": [
+        "Yes, * works anywhere in the ARN",
+        "No, no wildcard character may be part of the ARN",
+        "Yes, but only for AWS services"
+      ],
+      "answer": 1,
+      "explanation": "Principal supports other forms, but a wildcard inside an ARN is not allowed: name the exact identity, or use a condition instead."
+    },
+    {
+      "id": "hard-12",
+      "difficulty": "hard",
+      "question": "When can a service-linked role be deleted?",
+      "choices": [
+        "At any time, like any role",
+        "Only after the resources associated with it have been deleted",
+        "Never, AWS manages its whole lifecycle"
+      ],
+      "answer": 1,
+      "explanation": "The service owns the role, so it must first release it: delete the associated resources, then the role can be removed."
+    },
+    {
+      "id": "hard-13",
+      "difficulty": "hard",
+      "question": "Which prefix identifies the unique ID of an IAM role?",
+      "choices": [
+        "AIDA",
+        "AROA",
+        "AGPA"
+      ],
+      "answer": 1,
+      "explanation": "AIDA is a user, AGPA a group, AROA a role, ANPA a managed policy and ASCA a server certificate."
+    },
+    {
+      "id": "hard-14",
+      "difficulty": "hard",
+      "question": "What is the confused deputy problem?",
+      "choices": [
+        "A service is tricked by a third party into acting with your privileges",
+        "Two administrators editing the same policy at once",
+        "A role that trusts two accounts at the same time"
+      ],
+      "answer": 0,
+      "explanation": "For roles assumed by third parties, an ExternalId condition proves the request really comes from your account and not from another customer of the same service."
+    },
+    {
+      "id": "hard-15",
+      "difficulty": "hard",
+      "question": "What session length does GetSessionToken give the root user?",
+      "choices": [
+        "1 hour",
+        "12 hours",
+        "36 hours"
+      ],
+      "answer": 0,
+      "explanation": "Root sessions from GetSessionToken are capped at one hour, while an IAM user can reach up to 36 hours."
+    },
+    {
+      "id": "hard-16",
+      "difficulty": "hard",
+      "question": "What is the default STS request quota?",
+      "choices": [
+        "60 requests per second per account",
+        "600 requests per second per account and Region",
+        "6,000 requests per second per organization"
+      ],
+      "answer": 1,
+      "explanation": "600 requests per second per account and Region is the default. Cache or refresh credentials ahead of time rather than calling STS on every request."
+    },
+    {
+      "id": "hard-17",
+      "difficulty": "hard",
+      "question": "Can the root user call AssumeRole?",
+      "choices": [
+        "Yes, with any role",
+        "No, IAM user or role credentials are required",
+        "Yes, but only for roles in the same account"
+      ],
+      "answer": 1,
+      "explanation": "AssumeRole needs IAM user or role credentials. Root has to sign in as an IAM identity first, or use AssumeRoot for its narrow use case."
+    },
+    {
+      "id": "hard-18",
+      "difficulty": "hard",
+      "question": "What does AssumeRoot allow?",
+      "choices": [
+        "A session of at most 900 seconds on a member account, for a privileged task, from the management account or the delegated IAM administrator",
+        "A permanent root session on any account",
+        "A root session of 12 hours"
+      ],
+      "answer": 0,
+      "explanation": "AssumeRoot gives a short, targeted root session on a member account through centralized root access, never a long-lived one."
+    },
+    {
+      "id": "hard-19",
+      "difficulty": "hard",
+      "question": "Which requests are not authenticated at all?",
+      "choices": [
+        "Requests to IAM and STS",
+        "Anonymous requests, which some services such as Amazon S3 accept",
+        "Requests made from an EC2 instance"
+      ],
+      "answer": 1,
+      "explanation": "Authentication happens only \"if required\": anonymous requests exist, for example on a public S3 bucket."
+    },
+    {
+      "id": "hard-20",
+      "difficulty": "hard",
+      "question": "Does an explicit Deny written in an SCP apply to a member account's root user?",
+      "choices": [
+        "No, root escapes every SCP",
+        "Yes, SCPs apply to member accounts' root users",
+        "Only if the account sits in the root OU"
+      ],
+      "answer": 1,
+      "explanation": "Root escapes identity policies and boundaries, not SCPs or RCPs. Inside an organization, those still apply to it."
+    },
+    {
+      "id": "hard-21",
+      "difficulty": "hard",
+      "question": "Which managed policy is attached to every organization root, OU and account when SCPs are enabled?",
+      "choices": [
+        "AdministratorAccess",
+        "FullAWSAccess",
+        "RCPFullAWSAccess"
+      ],
+      "answer": 1,
+      "explanation": "FullAWSAccess allows everything and is kept in the deny-list strategy: you add Deny statements on top instead of rebuilding allows."
+    },
+    {
+      "id": "hard-22",
+      "difficulty": "hard",
+      "question": "What is the size limit of a managed policy document?",
+      "choices": [
+        "2,048 characters",
+        "6,144 characters",
+        "10,240 characters"
+      ],
+      "answer": 1,
+      "explanation": "Managed policies allow 6,144 characters. Inline policies are smaller: 2,048 for a user, 5,120 for a group, 10,240 for a role."
+    },
+    {
+      "id": "hard-23",
+      "difficulty": "hard",
+      "question": "How many versions does a customer managed policy keep?",
+      "choices": [
+        "1",
+        "5",
+        "20"
+      ],
+      "answer": 1,
+      "explanation": "Up to five versions are stored, which lets you roll back a change or compare before setting a new default."
+    },
+    {
+      "id": "hard-24",
+      "difficulty": "hard",
+      "question": "Why is NotPrincipal with Deny discouraged?",
+      "choices": [
+        "It produces surprising effects, especially with permissions boundaries; ArnNotEquals on aws:PrincipalArn is preferred",
+        "It is not valid JSON",
+        "It only works on S3 buckets"
+      ],
+      "answer": 0,
+      "explanation": "The combination is hard to reason about. A Deny with a ArnNotEquals condition on aws:PrincipalArn gives the same protection more predictably."
+    },
+    {
+      "id": "hard-25",
+      "difficulty": "hard",
+      "question": "What does ForAllValues return when the condition key is absent from the request?",
+      "choices": [
+        "False, always",
+        "True, so add a Null condition set to false to require the key",
+        "An error"
+      ],
+      "answer": 1,
+      "explanation": "An absent key makes ForAllValues true, which can silently widen a policy. Add \"Null\": {\"key\": \"false\"} to demand that the key exists."
+    },
+    {
+      "id": "hard-26",
+      "difficulty": "hard",
+      "question": "What does the IfExists suffix do in a condition operator?",
+      "choices": [
+        "It treats the condition as true when the key is absent from the request",
+        "It ignores the statement when the resource does not exist",
+        "It creates the missing key"
+      ],
+      "answer": 0,
+      "explanation": "IfExists loosens the check: a missing key passes. Use it only when absence really should mean \"no restriction\"."
+    },
+    {
+      "id": "hard-27",
+      "difficulty": "hard",
+      "question": "A user has a permissions boundary without S3 but can still read a bucket. Why?",
+      "choices": [
+        "The bucket policy names the user's ARN, which is a direct grant that the boundary does not limit",
+        "Permissions boundaries are ignored by Amazon S3",
+        "The user must be an administrator"
+      ],
+      "answer": 0,
+      "explanation": "A resource policy that names the user directly grants access on its own; the permissions boundary does not cap that grant."
+    },
+    {
+      "id": "hard-28",
+      "difficulty": "hard",
+      "question": "In which two cases must a policy explicitly allow the principal?",
+      "choices": [
+        "Role trust policies and KMS key policies",
+        "Identity policies and session policies",
+        "SCPs and permissions boundaries"
+      ],
+      "answer": 0,
+      "explanation": "These two are the documented exceptions where an explicit Allow for the principal is required, instead of the usual combined evaluation."
+    },
+    {
+      "id": "hard-29",
+      "difficulty": "hard",
+      "question": "What is the difference between a role's ARN and its session's ARN?",
+      "choices": [
+        "Role: arn:aws:iam::ID:role/name; session: arn:aws:sts::ID:assumed-role/name/session",
+        "They are identical",
+        "The session ARN is the role ARN with a Region added"
+      ],
+      "answer": 0,
+      "explanation": "The session ARN identifies the assumed-role session in sts. In policies, AWS recommends naming the role rather than the session."
+    },
+    {
+      "id": "hard-30",
+      "difficulty": "hard",
+      "question": "A role is deleted and recreated with the same name. Do policies that named it still work?",
+      "choices": [
+        "Yes, the name is what matters",
+        "No, a role's ARN is converted into a unique ID at registration, so the policies must be updated",
+        "Yes, AWS restores the previous ARN automatically"
+      ],
+      "answer": 1,
+      "explanation": "The new role has a new unique ID, so a policy that pointed at the old one no longer recognizes it. Update the policies after recreating a role."
     }
   ]
 }

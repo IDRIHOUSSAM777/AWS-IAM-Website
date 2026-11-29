@@ -1,27 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import mysql from 'mysql2/promise'
 import { QUIZ_BANK, QUIZ_SIZE } from './quiz-bank.mjs'
+import { ANONYMOUS_DISPLAY_NAME, getSharedPool, getVisitorId } from './profile-api.mjs'
 
 const BY_KEY = new Map(QUIZ_BANK.map((item) => [item.key, item]))
 
 const QUIZ_PATH = '/api/quiz'
 const ANSWER_PATH = '/api/quiz/answer'
-
-// The browser sends this anonymous identifier with quiz requests. It is not a cookie, a name or
-// an account: it only lets one browser keep its nine questions and its score.
-const SESSION_HEADER = 'x-quiz-session'
-const SESSION_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-/** Connection settings come from .env (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME). */
-export function dbConfigFromEnv(env = process.env) {
-  return {
-    host: env.DB_HOST || '127.0.0.1',
-    port: Number(env.DB_PORT) || 3306,
-    user: env.DB_USER || 'root',
-    password: env.DB_PASSWORD ?? '',
-    database: env.DB_NAME || 'aws_iam_platform',
-  }
-}
 
 /** Fisher-Yates shuffle on a copy. `rand` can be replaced in tests. */
 export function shuffle(list, rand = Math.random) {
@@ -33,7 +17,7 @@ export function shuffle(list, rand = Math.random) {
   return copy
 }
 
-/** Nine different questions for one anonymous session, each with its own order of answers. */
+/** Nine different questions for one visitor, each with its own order of answers. */
 export function pickAssignments(rand = Math.random) {
   return shuffle(QUIZ_BANK, rand)
     .slice(0, QUIZ_SIZE)
@@ -69,19 +53,12 @@ export function toPublicQuestion(row) {
   }
 }
 
-function sessionIdFrom(req) {
-  const raw = req.headers?.[SESSION_HEADER]
-  const value = Array.isArray(raw) ? raw[0] : raw
-  if (typeof value !== 'string') return null
-  const trimmed = value.trim()
-  return SESSION_RE.test(trimmed) ? trimmed.toLowerCase() : null
-}
-
-function send(res, status, body) {
+function send(res, status, body, headers = {}) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    ...headers,
   })
   res.end(JSON.stringify(body))
 }
@@ -116,40 +93,37 @@ const DB_CODES = [
 ]
 
 /**
- * @param {{ getPool?: () => import('mysql2/promise').Pool }} deps
- * The pool is created lazily so the server starts even when the database is off.
+ * @param {{ getPool?: () => import('mysql2/promise').Pool, visitorIdFrom?: (req: any) => string | null, createVisitorId?: () => string }} deps
+ * Both default to the shared database connection of the profile API.
  */
-export function createQuizApi({ getPool } = {}) {
-  let pool
-  const getDb = getPool ?? (() => (pool ??= mysql.createPool({
-    ...dbConfigFromEnv(),
-    waitForConnections: true,
-    connectionLimit: 5,
-    charset: 'utf8mb4',
-    connectTimeout: 5000,
-  })))
+export function createQuizApi({ getPool = getSharedPool, visitorIdFrom = getVisitorId, createVisitorId = randomUUID } = {}) {
+  async function findVisitor(id) {
+    if (!id) return null
+    const [rows] = await getPool().execute('SELECT display_name FROM visitors WHERE id = ?', [id])
+    return rows[0] ? { id, name: rows[0].display_name } : null
+  }
 
-  async function loadRows(sessionId) {
-    const [rows] = await getDb().execute(
-      'SELECT slot, question_key, option_order, chosen_index, is_correct FROM quiz_assignments WHERE session_id = ? ORDER BY slot',
-      [sessionId],
+  async function loadRows(id) {
+    const [rows] = await getPool().execute(
+      'SELECT slot, question_key, option_order, chosen_index, is_correct FROM quiz_assignments WHERE visitor_id = ? ORDER BY slot',
+      [id],
     )
     return rows
   }
 
   // One single INSERT IGNORE: if two requests arrive together (a page opened twice), the first
   // one wins completely and the second one adds nothing, so nobody ends up with a mixed set.
-  async function ensureAssignments(sessionId) {
-    let rows = await loadRows(sessionId)
+  async function ensureAssignments(id) {
+    let rows = await loadRows(id)
     if (rows.length > 0) return rows
     const picks = pickAssignments()
     const marks = picks.map(() => '(?, ?, ?, ?)').join(', ')
-    const values = picks.flatMap((p) => [sessionId, p.slot, p.key, p.order.join(',')])
-    await getDb().execute(
-      `INSERT IGNORE INTO quiz_assignments (session_id, slot, question_key, option_order) VALUES ${marks}`,
+    const values = picks.flatMap((p) => [id, p.slot, p.key, p.order.join(',')])
+    await getPool().execute(
+      `INSERT IGNORE INTO quiz_assignments (visitor_id, slot, question_key, option_order) VALUES ${marks}`,
       values,
     )
-    rows = await loadRows(sessionId)
+    rows = await loadRows(id)
     return rows
   }
 
@@ -168,22 +142,28 @@ export function createQuizApi({ getPool } = {}) {
     }
 
     try {
-      const sessionId = sessionIdFrom(req)
+      if (path === QUIZ_PATH && req.method !== 'GET') return send(res, 405, { error: 'Method not allowed.' })
+      if (path === ANSWER_PATH && req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' })
+      if (path === ANSWER_PATH && !sameOrigin(req)) return send(res, 403, { error: 'This request is not allowed.' })
+
+      let visitor = await findVisitor(visitorIdFrom(req))
+      let cookie = ''
+      if (!visitor) {
+        const id = createVisitorId()
+        await getPool().execute(
+          'INSERT INTO visitors (id, display_name) VALUES (?, ?)',
+          [id, ANONYMOUS_DISPLAY_NAME],
+        )
+        visitor = { id, name: ANONYMOUS_DISPLAY_NAME }
+        cookie = `visitor_id=${id}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000`
+      }
 
       if (path === QUIZ_PATH) {
-        if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed.' })
-        // A first visit has no session yet: the server makes one and the browser keeps it.
-        const session = sessionId ?? randomUUID()
-        const summary = summarize(await ensureAssignments(session))
-        return send(res, 200, { session, ...summary })
+        const summary = summarize(await ensureAssignments(visitor.id))
+        return send(res, 200, summary, cookie ? { 'Set-Cookie': cookie } : {})
       }
 
       // ANSWER_PATH
-      if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' })
-      if (!sameOrigin(req)) return send(res, 403, { error: 'This request is not allowed.' })
-      if (!sessionId) {
-        return send(res, 400, { error: 'This quiz session has expired. Reload the page to start again.' })
-      }
       let body
       try { body = await readJson(req) } catch { return send(res, 400, { error: 'Your answer could not be read.' }) }
       const slot = Number(body?.slot)
@@ -192,7 +172,7 @@ export function createQuizApi({ getPool } = {}) {
         return send(res, 400, { error: 'Please choose one of the answers.' })
       }
 
-      const rows = await ensureAssignments(sessionId)
+      const rows = await ensureAssignments(visitor.id)
       const row = rows.find((r) => Number(r.slot) === slot)
       if (!row) return send(res, 404, { error: 'This question was not found.' })
       const current = toPublicQuestion(row)
@@ -205,18 +185,18 @@ export function createQuizApi({ getPool } = {}) {
         const order = parseOrder(row.option_order, item.options.length)
         const isCorrect = order[choice] === item.answer
         // "answered_at IS NULL" guarantees one point at most, even if the button is pressed twice.
-        const [result] = await getDb().execute(
+        const [result] = await getPool().execute(
           `UPDATE quiz_assignments
               SET chosen_index = ?, is_correct = ?, answered_at = CURRENT_TIMESTAMP
-            WHERE session_id = ? AND slot = ? AND answered_at IS NULL`,
-          [choice, isCorrect ? 1 : 0, sessionId, slot],
+            WHERE visitor_id = ? AND slot = ? AND answered_at IS NULL`,
+          [choice, isCorrect ? 1 : 0, visitor.id, slot],
         )
         if (!result.affectedRows) alreadyAnswered = true
       }
 
-      const summary = summarize(await loadRows(sessionId))
+      const summary = summarize(await loadRows(visitor.id))
       const question = summary.questions.find((q) => q.slot === slot)
-      return send(res, 200, { question, alreadyAnswered, score: summary.score, answered: summary.answered, total: summary.total })
+      return send(res, 200, { question, alreadyAnswered, score: summary.score, answered: summary.answered, total: summary.total }, cookie ? { 'Set-Cookie': cookie } : {})
     } catch (error) {
       console.error('[quiz-api]', error?.code ?? '', error?.message ?? error)
       if (DB_CODES.includes(error?.code)) return send(res, 503, { error: UNAVAILABLE })
