@@ -55,6 +55,9 @@
   background: linear-gradient(115deg, rgba(255, 255, 255, .16), transparent 28%, transparent 72%, rgba(56, 189, 248, .06));
   mask-image: linear-gradient(to bottom, black 0, transparent 75%);
 }
+#uninque{
+  background-color: #394d20;
+}
 .nav::after {
   content: "";
   position: absolute;
@@ -243,6 +246,7 @@ pre { margin: 0; background: var(--code); border: 1px solid var(--line); padding
 .ev input { accent-color: var(--or); width: 16px; height: 16px; margin-top: 3px; }
 .rules { margin: 16px 0 0; padding-left: 18px; color: var(--mu); font-size: 12px; }
 .lab { text-align: left; padding-bottom: 90px; }
+.lab-sandbox { width: 100%; }
 .lab .lab-title { font: 600 clamp(30px, 6vw, 52px)/1.1 "Pixelify Sans", "JetBrains Mono", monospace; color: var(--or); margin: 0 0 12px; }
 .lab #start-mission { scroll-margin-top: 84px; }
 .lab ol { margin: 14px 0 22px; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 13px; }

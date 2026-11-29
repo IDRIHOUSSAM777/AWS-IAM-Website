@@ -284,13 +284,7 @@ function App() {
         <div className="sh"><b className="lab-mark" aria-hidden="true">&gt;_&lt;</b><h2 className="lab-heading"><MonitorPlay size={20} aria-hidden="true" />ENTER IAM LAB</h2></div>
         <h2 className="lab-title">Time to build.</h2>
         <p className="lead">Put the three ideas into practice in a safe practice account. Nothing you do here touches a real AWS bill.</p>
-        <div className="g2">
-          <div className="c">
-            <p className="t">Guided missions</p><h3>Follow the steps</h3>
-            <p className="mu">Short tasks with hints and a check at the end of each one.</p>
-            <ol><li><span>Mission 1</span>Create a user and turn on MFA</li><li><span>Mission 2</span>Add users to a group and attach a policy</li><li><span>Mission 3</span>Let a Lambda function use a role</li></ol>
-            <Link className="btn" to="/lab?mode=missions">Start missions</Link>
-          </div>
+        <div className="lab-sandbox">
           <div className="c">
             <p className="t">Free sandbox</p><h3>Build your own</h3>
             <p className="mu">Create users, groups, roles, and policies in any order. Send access requests and see if IAM allows or denies them.</p>
