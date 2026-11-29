@@ -2,7 +2,7 @@
 
 KYUBI, the AWS IAM assistant, is included in this app. It talks to Google Gemini through a small server-side proxy in `server/`, so the API key never reaches the browser and is never committed.
 
-The app also saves anonymous quiz progress in a **MySQL/MariaDB database that runs inside a virtual machine (VM)**. The database is not part of this repository. There are no accounts, names or visitor profiles: each browser holds a random quiz session id in `localStorage`.
+The app saves anonymous quiz progress in a **MySQL/MariaDB database that runs inside a virtual machine (VM)**. The database is not part of this repository.
 
 ## ⚠️ The database VM must be turned on
 
@@ -44,7 +44,7 @@ DB_PASSWORD=
 DB_NAME=aws_iam_platform
 ```
 
-The database schema is in [`database/schema.sql`](database/schema.sql). It creates the `aws_iam_platform` database and its tables. The backend reads the connection details from `.env` (`server/quiz-api.mjs`). Existing installations that still have the old visitor tables should run [`database/migrations/remove-visitor-system.sql`](database/migrations/remove-visitor-system.sql) once.
+The database schema is in [`database/schema.sql`](database/schema.sql). It creates the `aws_iam_platform` database and its tables. The backend reads the connection details from `.env` (`server/profile-api.mjs`).
 
 If you want to run your own database instead of the VM, install MariaDB/MySQL and import `database/schema.sql`.
 
@@ -78,7 +78,8 @@ Optional: API keys can be restricted to the Generative Language API in Google Cl
 | `src/kyubi/kyubi.css` | Isolated styles (`ky-` prefix) |
 | `server/kyubi-api.mjs` | Gemini proxy: validation, same-origin check, rate limit, error mapping |
 | `server/kyubi-system-prompt.mjs` | KYUBI's system instructions |
-| `server/quiz-api.mjs` | Anonymous quiz questions and scoring |
+| `server/profile-api.mjs` | Visitor identity lookup for KYUBI |
+| `server/quiz-api.mjs` | Anonymous quiz questions and progress |
 | `server/index.mjs` | Dependency-free production server |
 | `database/schema.sql` | Database and tables |
 | `public/kyubi/` | Original Kyubi avatar and greeting videos |
